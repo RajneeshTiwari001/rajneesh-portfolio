@@ -13,13 +13,17 @@ import {
   Layers,
   CheckCircle2,
   Sparkles,
+  MapPin,
+  Terminal,
 } from "lucide-react";
 
 const projects = [
   {
+    id: "taskflow",
     title: "TaskFlow Dashboard",
     category: "Frontend Web App",
     status: "Open Source",
+    urlLabel: "taskflow.app/dashboard",
     description:
       "Interactive task management dashboard with dynamic DOM task creation, status cycling (Pending, In Progress, Completed), deletion, and real-time summary counters.",
     tech: ["JavaScript", "HTML5", "CSS3", "DOM API"],
@@ -38,9 +42,11 @@ const projects = [
     ],
   },
   {
+    id: "breakdown",
     title: "Onroad Vehicle Breakdown Assistance",
     category: "Full-Stack Mini Project",
     status: "PERN Stack Build",
+    urlLabel: "roadassist.app/dispatch",
     description:
       "Web platform connecting stranded drivers with nearby mechanics and emergency roadside support, featuring service tracking and quick request workflows.",
     tech: ["React", "Node.js", "Express", "PostgreSQL"],
@@ -59,9 +65,11 @@ const projects = [
     ],
   },
   {
+    id: "dsa",
     title: "Java DSA & Algorithm Vault",
     category: "Daily Problem Solving",
     status: "Active Daily",
+    urlLabel: "leetcode.com/Rajneesh_Tiwari001",
     description:
       "Structured Java implementations of core patterns—Two Pointers, Sliding Window, Prefix Sum, Merge Intervals, BFS/DFS, and sorting algorithms.",
     tech: ["Java", "DSA", "LeetCode", "GeeksforGeeks"],
@@ -80,6 +88,125 @@ const projects = [
     ],
   },
 ];
+
+function ProjectMockup({ id, urlLabel, large = false }) {
+  return (
+    <div
+      className={`relative w-full overflow-hidden rounded-2xl border border-zinc-800/90 bg-[#09090b] ${
+        large ? "h-52" : "h-40"
+      }`}
+    >
+      {/* Browser Top Chrome Bar */}
+      <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-800/80 bg-zinc-950/90">
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-zinc-700" />
+          <span className="w-2 h-2 rounded-full bg-zinc-700" />
+          <span className="w-2 h-2 rounded-full bg-zinc-700" />
+        </div>
+        <span className="text-[10px] font-mono text-zinc-500 truncate max-w-[180px]">
+          {urlLabel}
+        </span>
+        <span className="w-6" />
+      </div>
+
+      {/* Custom UI Preview per Project */}
+      {id === "taskflow" && (
+        <div className="p-3.5 space-y-2.5">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5">
+              <p className="text-[9px] text-zinc-500 uppercase">Total</p>
+              <p className="text-xs font-bold text-white">12</p>
+            </div>
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5">
+              <p className="text-[9px] text-amber-400/80 uppercase">Active</p>
+              <p className="text-xs font-bold text-amber-300">04</p>
+            </div>
+            <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5">
+              <p className="text-[9px] text-emerald-400/80 uppercase">Done</p>
+              <p className="text-xs font-bold text-emerald-300">08</p>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            {[
+              { name: "Ship Portfolio v2", badge: "Completed", cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
+              { name: "Refactor DOM State", badge: "In Progress", cls: "text-amber-300 bg-amber-500/10 border-amber-500/20" },
+            ].map((row) => (
+              <div
+                key={row.name}
+                className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-2.5 py-1.5"
+              >
+                <span className="text-[11px] text-zinc-300 truncate">{row.name}</span>
+                <span className={`text-[9px] px-2 py-0.5 rounded-full border ${row.cls}`}>
+                  {row.badge}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {id === "breakdown" && (
+        <div
+          className="relative h-[calc(100%-30px)] p-3.5 flex flex-col justify-between"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Mechanic En Route • 6 min
+            </span>
+            <span className="text-[10px] font-mono text-zinc-500">REQ #402</span>
+          </div>
+
+          <div className="flex items-center justify-center my-auto">
+            <div className="relative flex items-center justify-center">
+              <span className="absolute w-12 h-12 rounded-full bg-sky-400/15 animate-ping" />
+              <div className="relative p-2 rounded-full bg-zinc-900 border border-sky-400/40 text-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.3)]">
+                <MapPin size={15} />
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/90 px-3 py-1.5 flex items-center justify-between">
+            <span className="text-[10px] text-zinc-300">Nearest Unit: 1.4 km away</span>
+            <span className="text-[10px] font-mono text-zinc-500">PERN API</span>
+          </div>
+        </div>
+      )}
+
+      {id === "dsa" && (
+        <div className="p-3.5 font-mono text-[10px] sm:text-[11px] leading-relaxed flex flex-col justify-between h-[calc(100%-30px)]">
+          <div className="space-y-0.5 text-zinc-400">
+            <div className="flex items-center gap-1.5 text-zinc-500 mb-1">
+              <Terminal size={11} />
+              <span>SlidingWindow.java</span>
+            </div>
+            <p>
+              <span className="text-sky-400">int</span> l = 0, maxLen = 0;
+            </p>
+            <p>
+              <span className="text-purple-400">for</span> (<span className="text-sky-400">int</span> r = 0; r &lt; n; r++) {"{"}
+            </p>
+            <p className="pl-3 text-zinc-300">
+              maxLen = Math.max(maxLen, r - l + 1);
+            </p>
+            <p>{"}"}</p>
+          </div>
+
+          <div className="pt-2 border-t border-zinc-900 flex items-center justify-between text-[10px]">
+            <span className="text-amber-400">200+ Solved</span>
+            <span className="text-zinc-500">O(n) Time • O(1) Space</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function TiltProjectCard({ project, index, onSelect }) {
   const cardRef = useRef(null);
@@ -107,8 +234,8 @@ function TiltProjectCard({ project, index, onSelect }) {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    rotateXRaw.set(((y - centerY) / centerY) * -8);
-    rotateYRaw.set(((x - centerX) / centerX) * 8);
+    rotateXRaw.set(((y - centerY) / centerY) * -6);
+    rotateYRaw.set(((x - centerX) / centerX) * 6);
   };
 
   const handleMouseLeave = () => {
@@ -130,7 +257,7 @@ function TiltProjectCard({ project, index, onSelect }) {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="group relative h-full rounded-3xl border border-zinc-800 bg-zinc-950/90 p-7 flex flex-col justify-between overflow-hidden transition-colors hover:border-zinc-600 cursor-pointer"
+        className="group relative h-full rounded-3xl border border-zinc-800 bg-zinc-950/90 p-6 flex flex-col justify-between overflow-hidden transition-colors hover:border-zinc-600 cursor-pointer"
       >
         {/* Cursor-Following Chrome Spotlight */}
         <motion.div
@@ -139,7 +266,12 @@ function TiltProjectCard({ project, index, onSelect }) {
         />
 
         <div className="relative z-10">
-          <div className="flex items-center justify-between gap-2 mb-4">
+          {/* Interactive Browser Mockup Preview */}
+          <div className="mb-5 transition-transform duration-300 group-hover:scale-[1.015]">
+            <ProjectMockup id={project.id} urlLabel={project.urlLabel} />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 mb-3">
             <span className="text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               {project.category}
             </span>
@@ -171,10 +303,10 @@ function TiltProjectCard({ project, index, onSelect }) {
             </div>
           </div>
 
-          <h3 className="text-2xl font-bold text-white tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             {project.title}
           </h3>
-          <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
+          <p className="mt-2.5 text-sm text-zinc-400 leading-relaxed">
             {project.description}
           </p>
         </div>
@@ -265,6 +397,11 @@ function CaseStudyDrawer({ project, onClose }) {
                 >
                   <X size={18} />
                 </button>
+              </div>
+
+              {/* Large UI Preview */}
+              <div className="mt-6">
+                <ProjectMockup id={project.id} urlLabel={project.urlLabel} large />
               </div>
 
               {/* Key Metrics */}
@@ -372,10 +509,10 @@ export default function Projects() {
   return (
     <section className="relative w-full bg-[#0a0a0a] text-white px-6 py-24">
       <div className="max-w-6xl mx-auto">
-        <p className="text-xs uppercase tracking-[0.25em] text-zinc-500 mb-3">
+        <p className="text-xs uppercase tracking-[0.28em] text-zinc-500 mb-3">
           Selected Work
         </p>
-        <h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-4">
+        <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent mb-4 leading-[1.08]">
           Featured Projects.
         </h2>
         <p className="text-sm text-zinc-400 mb-14 max-w-xl">

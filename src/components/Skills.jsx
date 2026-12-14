@@ -1,90 +1,171 @@
 import { useEffect, useRef, useState } from "react";
 import Matter from "matter-js";
+import { RotateCcw, Sparkles, Zap } from "lucide-react";
 
 const SKILLS = [
-  { label: "Java", bg: "#27272a", border: "#52525b", text: "#fafafa" },
-  { label: "JavaScript", bg: "#422006", border: "#a16207", text: "#fef08a" },
-  { label: "React", bg: "#083344", border: "#0e7490", text: "#a5f3fc" },
-  { label: "Node.js", bg: "#052e16", border: "#15803d", text: "#bbf7d0" },
-  { label: "Express.js", bg: "#18181b", border: "#3f3f46", text: "#e4e4e7" },
-  { label: "PostgreSQL", bg: "#172554", border: "#1d4ed8", text: "#bfdbfe" },
-  { label: "Tailwind CSS", bg: "#082f49", border: "#0284c7", text: "#bae6fd" },
-  { label: "Framer Motion", bg: "#3b0764", border: "#7e22ce", text: "#e9d5ff" },
-  { label: "DSA", bg: "#451a03", border: "#b45309", text: "#fde68a" },
-  { label: "GSAP", bg: "#1a2e05", border: "#4d7c0f", text: "#d9f99d" },
-  { label: "Python", bg: "#1e1b4b", border: "#4338ca", text: "#c7d2fe" },
-  { label: "Git & GitHub", bg: "#27272a", border: "#52525b", text: "#f4f4f5" },
-  { label: "REST APIs", bg: "#1f2937", border: "#4b5563", text: "#f3f4f6" },
-  { label: "System Design", bg: "#2e1065", border: "#6d28d9", text: "#ddd6fe" },
+  // Core Stack (Large Orbs)
+  { label: "Java", tag: "DSA", size: "lg", accent: "#f59e0b" },
+  { label: "React", tag: "UI", size: "lg", accent: "#38bdf8" },
+  { label: "Node.js", tag: "Backend", size: "lg", accent: "#4ade80" },
+  { label: "PostgreSQL", tag: "DB", size: "lg", accent: "#60a5fa" },
+  { label: "JavaScript", tag: "ES6+", size: "lg", accent: "#facc15" },
+
+  // Frameworks & Engineering (Medium Orbs)
+  { label: "Express.js", tag: "API", size: "md", accent: "#d4d4d8" },
+  { label: "Tailwind", tag: "CSS", size: "md", accent: "#22d3ee" },
+  { label: "GSAP", tag: "Motion", size: "md", accent: "#a3e635" },
+  { label: "Framer", tag: "Motion", size: "md", accent: "#c084fc" },
+  { label: "Oracle Cloud", tag: "OCI", size: "md", accent: "#f87171" },
+  { label: "DSA", tag: "200+", size: "md", accent: "#fbbf24" },
+
+  // Tools & Foundations (Small Orbs)
+  { label: "Python", tag: "Lang", size: "sm", accent: "#818cf8" },
+  { label: "Git & GitHub", tag: "VCS", size: "sm", accent: "#e4e4e7" },
+  { label: "REST APIs", tag: "HTTP", size: "sm", accent: "#94a3b8" },
+  { label: "System Design", tag: "Arch", size: "sm", accent: "#a78bfa" },
 ];
 
-export default function Skills() {
-  const containerRef = useRef(null);
-  const pillRefs = useRef([]);
-  const [boxWidth, setBoxWidth] = useState(0);
+const getRadius = (size, isMobile) => {
+  if (isMobile) {
+    return size === "lg" ? 42 : size === "md" ? 36 : 31;
+  }
+  return size === "lg" ? 56 : size === "md" ? 48 : 41;
+};
 
-  // Re-initialize physics cleanly whenever container width changes (Desktop <-> Mobile)
+export default function Skills() {
+  const sectionRef = useRef(null);
+  const containerRef = useRef(null);
+  const orbRefs = useRef([]);
+  const engineRef = useRef(null);
+  const bodiesRef = useRef([]);
+
+  const [boxWidth, setBoxWidth] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [zeroG, setZeroG] = useState(false);
+  const [dropKey, setDropKey] = useState(0);
+
+  const isMobile = boxWidth > 0 && boxWidth < 640;
+
+  // Trigger physics drop only when user scrolls to this section
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  // Track responsive container width
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const observer = new ResizeObserver((entries) => {
       const nextWidth = Math.round(entries[0].contentRect.width);
-      setBoxWidth((prev) => (Math.abs(prev - nextWidth) > 20 ? nextWidth : prev));
+      setBoxWidth((prev) => (Math.abs(prev - nextWidth) > 24 ? nextWidth : prev));
     });
 
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
 
+  // Toggle gravity smoothly without resetting orb positions
+  useEffect(() => {
+    if (!engineRef.current) return;
+    engineRef.current.gravity.y = zeroG ? 0 : 1.05;
+
+    if (zeroG) {
+      bodiesRef.current.forEach((body) => {
+        Matter.Body.setVelocity(body, {
+          x: (Math.random() - 0.5) * 3.5,
+          y: (Math.random() - 0.5) * 3.5,
+        });
+      });
+    }
+  }, [zeroG]);
+
+  // Initialize Matter.js circular physics world
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || boxWidth === 0) return;
+    if (!container || boxWidth === 0 || !inView) return;
 
     const width = container.clientWidth;
     const height = container.clientHeight;
     if (width === 0 || height === 0) return;
 
     const { Engine, World, Bodies, Runner, Mouse, MouseConstraint } = Matter;
-    const engine = Engine.create({ gravity: { x: 0, y: 0.9 } });
+    const engine = Engine.create({
+      gravity: { x: 0, y: zeroG ? 0 : 1.05 },
+    });
+    engineRef.current = engine;
     const world = engine.world;
 
-    // Thick walls to keep all pills strictly inside the box
-    const wallThickness = 80;
+    // Thick invisible boundaries
+    const wall = 100;
     const walls = [
-      Bodies.rectangle(width / 2, height + wallThickness / 2, width + 160, wallThickness, { isStatic: true }),
-      Bodies.rectangle(width / 2, -wallThickness / 2, width + 160, wallThickness, { isStatic: true }),
-      Bodies.rectangle(-wallThickness / 2, height / 2, wallThickness, height + 160, { isStatic: true }),
-      Bodies.rectangle(width + wallThickness / 2, height / 2, wallThickness, height + 160, { isStatic: true }),
+      Bodies.rectangle(width / 2, height + wall / 2, width + 200, wall, {
+        isStatic: true,
+        restitution: 0.6,
+      }),
+      Bodies.rectangle(width / 2, -wall / 2 - 220, width + 200, wall, {
+        isStatic: true,
+      }),
+      Bodies.rectangle(-wall / 2, height / 2, wall, height + 500, {
+        isStatic: true,
+        restitution: 0.6,
+      }),
+      Bodies.rectangle(width + wall / 2, height / 2, wall, height + 500, {
+        isStatic: true,
+        restitution: 0.6,
+      }),
     ];
     World.add(world, walls);
 
-    // Spawn pills safely clamped inside current width
+    // Create circular physics bodies dropping from staggered heights
     const bodies = SKILLS.map((skill, idx) => {
-      const el = pillRefs.current[idx];
-      const pillW = el ? el.offsetWidth : 100;
-      const pillH = el ? el.offsetHeight : 38;
-
-      const minX = pillW / 2 + 16;
-      const maxX = Math.max(minX + 4, width - pillW / 2 - 16);
+      const r = getRadius(skill.size, isMobile);
+      const minX = r + 16;
+      const maxX = Math.max(minX + 4, width - r - 16);
       const startX = minX + Math.random() * (maxX - minX);
-      const startY = 30 + (idx % 5) * 38;
+      const startY = -40 - idx * 28;
 
-      return Bodies.rectangle(startX, startY, pillW, pillH, {
-        chamfer: { radius: pillH / 2 },
-        restitution: 0.45,
-        friction: 0.25,
-        frictionAir: 0.015,
+      return Bodies.circle(startX, startY, r, {
+        restitution: 0.68,
+        friction: 0.12,
+        frictionAir: 0.012,
+        density: 0.002,
       });
     });
+
+    bodiesRef.current = bodies;
     World.add(world, bodies);
 
-    // Mouse + Touch drag support
+    // Close ceiling shortly after orbs fall inside so they can't be tossed out
+    const ceilingTimer = setTimeout(() => {
+      const topWall = Bodies.rectangle(width / 2, -wall / 2, width + 200, wall, {
+        isStatic: true,
+        restitution: 0.6,
+      });
+      World.add(world, topWall);
+    }, 1600);
+
+    // Mouse & Touch drag support without blocking Lenis page scroll
     const mouse = Mouse.create(container);
     const mouseConstraint = MouseConstraint.create(engine, {
       mouse,
-      constraint: { stiffness: 0.2, render: { visible: false } },
+      constraint: { stiffness: 0.22, render: { visible: false } },
     });
+    mouse.element.removeEventListener("wheel", mouse.mousewheel);
     mouse.element.removeEventListener("mousewheel", mouse.mousewheel);
     mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
     World.add(world, mouseConstraint);
@@ -95,61 +176,140 @@ export default function Skills() {
     let rafId;
     const syncDOM = () => {
       bodies.forEach((body, idx) => {
-        const el = pillRefs.current[idx];
+        const el = orbRefs.current[idx];
         if (!el) return;
+        const r = body.circleRadius;
         const { x, y } = body.position;
-        el.style.transform = `translate3d(${x - el.offsetWidth / 2}px, ${
-          y - el.offsetHeight / 2
-        }px, 0) rotate(${body.angle}rad)`;
+        el.style.transform = `translate3d(${x - r}px, ${y - r}px, 0) rotate(${body.angle}rad)`;
       });
       rafId = requestAnimationFrame(syncDOM);
     };
     rafId = requestAnimationFrame(syncDOM);
 
     return () => {
+      clearTimeout(ceilingTimer);
       cancelAnimationFrame(rafId);
       Runner.stop(runner);
       World.clear(world, false);
       Engine.clear(engine);
+      engineRef.current = null;
+      bodiesRef.current = [];
     };
-  }, [boxWidth]);
+  }, [boxWidth, inView, dropKey, isMobile]);
+
+  const handleShake = () => {
+    bodiesRef.current.forEach((body) => {
+      Matter.Body.setVelocity(body, {
+        x: (Math.random() - 0.5) * 16,
+        y: -(8 + Math.random() * 12),
+      });
+    });
+  };
+
+  const handleReset = () => {
+    setZeroG(false);
+    setDropKey((k) => k + 1);
+  };
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white px-6 py-24">
+    <section
+      ref={sectionRef}
+      className="relative w-full bg-[#0a0a0a] text-white px-6 py-24"
+    >
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-10">
+        {/* Editorial Header + Interactive Physics Controls */}
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-zinc-500 mb-3">
+            <p className="text-xs uppercase tracking-[0.28em] text-zinc-500 mb-3">
               Tech Stack
             </p>
-            <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
-              Skills &amp; Tools.
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent leading-[1.08]">
+              The stack, in your hands.
             </h2>
+            <p className="mt-3 text-sm text-zinc-400">
+              Grab, toss, or bounce any orb—real Matter.js physics.
+            </p>
           </div>
-          <p className="text-xs text-zinc-500">
-            Drag &amp; toss the pills around ↓
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => setZeroG((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-medium transition cursor-pointer ${
+                zeroG
+                  ? "border-white bg-white text-black"
+                  : "border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-600 hover:text-white"
+              }`}
+            >
+              <Sparkles size={13} />
+              {zeroG ? "Zero-G Active" : "Zero-G Mode"}
+            </button>
+
+            <button
+              onClick={handleShake}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/80 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-white transition cursor-pointer"
+            >
+              <Zap size={13} />
+              Shake
+            </button>
+
+            <button
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/80 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-white transition cursor-pointer"
+            >
+              <RotateCcw size={13} />
+              Drop Again
+            </button>
+          </div>
         </div>
 
-        {/* Gravity Box (Works on both Mobile & Desktop) */}
+        {/* Liquid Chrome Physics Arena */}
         <div
           ref={containerRef}
-          className="relative w-full h-[380px] md:h-[420px] rounded-3xl border border-zinc-800 bg-zinc-950/90 overflow-hidden select-none cursor-grab active:cursor-grabbing"
+          className="relative w-full h-[440px] md:h-[500px] rounded-3xl border border-zinc-800/90 bg-zinc-950/90 overflow-hidden select-none cursor-grab active:cursor-grabbing shadow-[0_30px_100px_rgba(0,0,0,0.85)]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 50% 0%, rgba(255,255,255,0.06), transparent 55%), radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
+            backgroundSize: "100% 100%, 28px 28px",
+          }}
         >
-          {SKILLS.map((skill, idx) => (
-            <div
-              key={skill.label}
-              ref={(el) => (pillRefs.current[idx] = el)}
-              style={{
-                backgroundColor: skill.bg,
-                borderColor: skill.border,
-                color: skill.text,
-              }}
-              className="absolute top-0 left-0 px-3.5 py-2 md:px-5 md:py-2.5 rounded-full border text-xs md:text-sm font-medium whitespace-nowrap shadow-lg will-change-transform"
-            >
-              {skill.label}
-            </div>
-          ))}
+          {/* Subtle Watermark inside Arena */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <span className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tighter text-white/[0.025] uppercase">
+              {zeroG ? "Zero Gravity" : "Play With Stack"}
+            </span>
+          </div>
+
+          {SKILLS.map((skill, idx) => {
+            const r = getRadius(skill.size, isMobile);
+            const diameter = r * 2;
+            return (
+              <div
+                key={skill.label}
+                ref={(el) => (orbRefs.current[idx] = el)}
+                style={{
+                  width: `${diameter}px`,
+                  height: `${diameter}px`,
+                  background: `radial-gradient(circle at 30% 25%, rgba(255,255,255,0.16) 0%, rgba(24,24,27,0.95) 55%, rgba(9,9,11,0.98) 100%)`,
+                  boxShadow: `inset 0 1px 1px rgba(255,255,255,0.28), 0 12px 30px rgba(0,0,0,0.65), 0 0 24px ${skill.accent}18`,
+                  borderColor: `${skill.accent}55`,
+                  transform: "translate3d(-999px, -999px, 0)",
+                }}
+                className="absolute top-0 left-0 rounded-full border flex flex-col items-center justify-center text-center px-2 will-change-transform"
+              >
+                {/* Tiny colored status dot */}
+                <span
+                  style={{ backgroundColor: skill.accent }}
+                  className="w-1.5 h-1.5 rounded-full mb-1 opacity-90"
+                />
+                <span className="text-[11px] sm:text-xs md:text-[13px] font-semibold text-zinc-100 leading-tight">
+                  {skill.label}
+                </span>
+                <span className="text-[9px] uppercase tracking-[0.16em] text-zinc-400 mt-0.5">
+                  {skill.tag}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
