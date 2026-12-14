@@ -5,6 +5,8 @@ import {
   useSpring,
   useTransform,
   useMotionValueEvent,
+  useMotionValue,
+  useMotionTemplate,
 } from "framer-motion";
 import {
   Award,
@@ -12,6 +14,7 @@ import {
   Radio,
   ArrowUpRight,
   CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 
 const milestones = [
@@ -55,36 +58,208 @@ const milestones = [
 
 const proofCards = [
   {
+    id: "oci",
     eyebrow: "Cloud Credential",
     metric: "OCI Certified",
     title: "Oracle Cloud Foundations Associate",
     detail: "Credential ID: 103037229OCI25FNDCFA • Oracle University (May 2026)",
     icon: Award,
     accent: "text-amber-400",
+    glow: "rgba(251, 191, 36, 0.18)",
+    image:
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
     href: "https://www.linkedin.com/in/rajneesh-tiwari-2731b6326/",
     cta: "Verify on LinkedIn",
   },
   {
+    id: "dsa",
     eyebrow: "Algorithmic Rigor",
     metric: "200+ DSA",
     title: "LeetCode & GeeksforGeeks (Java)",
-    detail: "100+ problems each on LeetCode & GFG — Sliding Window, Two Pointers, Graphs.",
+    detail:
+      "100+ problems each on LeetCode & GFG — Sliding Window, Two Pointers, Graphs.",
     icon: Code2,
     accent: "text-sky-400",
+    glow: "rgba(56, 189, 248, 0.18)",
+    image:
+      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
     href: "https://leetcode.com/u/Rajneesh_Tiwari001/",
     cta: "View LeetCode",
   },
   {
+    id: "live",
     eyebrow: "Public Accountability",
     metric: "Daily Live",
     title: "1–2 Hr Coding & Study Streams",
-    detail: "Building in public every day on YouTube — live DSA practice & full-stack dev.",
+    detail:
+      "Building in public every day on YouTube — live DSA practice & full-stack dev.",
     icon: Radio,
     accent: "text-red-400",
+    glow: "rgba(248, 113, 113, 0.18)",
+    image:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80",
     href: "https://www.youtube.com/@ObliteratedEngineers",
     cta: "Watch Streams",
   },
 ];
+
+// Mini heatmap pattern for DSA card
+const HEATMAP_LEVELS = [
+  1, 2, 3, 2, 1, 3, 4, 2, 3, 4, 2, 1, 3, 4, 3, 2, 4, 3, 2, 3, 4, 4, 2, 3,
+];
+
+function ProofBentoCard({ card, idx }) {
+  const cardRef = useRef(null);
+  const Icon = card.icon;
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateXRaw = useMotionValue(0);
+  const rotateYRaw = useMotionValue(0);
+
+  const rotateX = useSpring(rotateXRaw, { stiffness: 200, damping: 20 });
+  const rotateY = useSpring(rotateYRaw, { stiffness: 200, damping: 20 });
+
+  const spotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, ${card.glow}, transparent 75%)`;
+
+  const handleMouseMove = (e) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    mouseX.set(x);
+    mouseY.set(y);
+    rotateXRaw.set(((y - rect.height / 2) / (rect.height / 2)) * -5);
+    rotateYRaw.set(((x - rect.width / 2) / (rect.width / 2)) * 5);
+  };
+
+  const handleMouseLeave = () => {
+    rotateXRaw.set(0);
+    rotateYRaw.set(0);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.5, delay: idx * 0.1 }}
+      style={{ perspective: 1000 }}
+    >
+      <motion.a
+        ref={cardRef}
+        href={card.href}
+        target="_blank"
+        rel="noreferrer"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="group relative h-full min-h-[340px] rounded-3xl border border-zinc-800/90 bg-zinc-950 p-6 sm:p-7 flex flex-col justify-between overflow-hidden hover:border-zinc-500/80 transition-colors duration-300 shadow-[0_20px_60px_rgba(0,0,0,0.75)]"
+      >
+        {/* Background Visual Image with Hover Zoom */}
+        <img
+          src={card.image}
+          alt={card.title}
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25 group-hover:opacity-40 group-hover:scale-110 transition-all duration-700 ease-out"
+        />
+
+        {/* Deep Dark Gradient Overlay so Text Always Pops */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/85 to-[#09090b]/45" />
+
+        {/* Cursor-Following Colored Chrome Spotlight */}
+        <motion.div
+          style={{ background: spotlight }}
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        />
+
+        {/* Top Row: Eyebrow + Icon */}
+        <div className="relative z-10 flex items-center justify-between">
+          <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-300 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
+            {card.eyebrow}
+          </span>
+          <div className="p-2.5 rounded-xl border border-white/10 bg-black/50 backdrop-blur-md">
+            <Icon size={16} className={card.accent} />
+          </div>
+        </div>
+
+        {/* Middle Custom Micro-Visual per Card */}
+        <div className="relative z-10 my-5">
+          {card.id === "oci" && (
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-400/25 bg-amber-400/10 backdrop-blur-md text-amber-300 text-xs font-medium">
+              <ShieldCheck size={14} />
+              <span>Oracle University Verified</span>
+            </div>
+          )}
+
+          {card.id === "dsa" && (
+            <div className="grid grid-cols-12 gap-1 max-w-[210px] p-2 rounded-xl bg-black/45 border border-white/10 backdrop-blur-md">
+              {HEATMAP_LEVELS.map((lvl, i) => (
+                <span
+                  key={i}
+                  className={`h-2.5 w-2.5 rounded-[3px] transition-transform duration-300 group-hover:scale-110 ${
+                    lvl === 4
+                      ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"
+                      : lvl === 3
+                      ? "bg-emerald-500/75"
+                      : lvl === 2
+                      ? "bg-emerald-700/70"
+                      : "bg-zinc-800"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
+          {card.id === "live" && (
+            <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-xl border border-red-500/25 bg-red-500/10 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-red-400">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                LIVE DAILY
+              </span>
+              <div className="flex items-end gap-0.5 h-3.5">
+                {[0.5, 0.9, 0.65, 1].map((h, i) => (
+                  <motion.span
+                    key={i}
+                    animate={{ scaleY: [0.35, h, 0.35] }}
+                    transition={{
+                      duration: 0.9 + i * 0.15,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    style={{ originY: 1 }}
+                    className="w-1 h-full rounded-full bg-red-400"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Content */}
+        <div className="relative z-10">
+          <div className="text-3xl sm:text-4xl font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent">
+            {card.metric}
+          </div>
+          <h4 className="mt-1.5 text-base font-semibold text-white">
+            {card.title}
+          </h4>
+          <p className="mt-1.5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            {card.detail}
+          </p>
+
+          <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300 group-hover:text-white transition-colors">
+            <span>{card.cta}</span>
+            <ArrowUpRight
+              size={15}
+              className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+            />
+          </div>
+        </div>
+      </motion.a>
+    </motion.div>
+  );
+}
 
 export default function Journey() {
   const timelineRef = useRef(null);
@@ -134,7 +309,6 @@ export default function Journey() {
           {/* Left Sticky Chrome Dial (Desktop) */}
           <div className="hidden lg:flex lg:col-span-4 sticky top-28 flex-col items-center">
             <div className="relative w-64 h-64 flex items-center justify-center">
-              {/* Outer Rotating Metallic Ring */}
               <motion.div
                 style={{ rotate: dialRotation }}
                 className="absolute inset-0 rounded-full border border-zinc-800"
@@ -143,7 +317,6 @@ export default function Journey() {
                 <div className="absolute inset-3 rounded-full border border-dashed border-zinc-800/90" />
               </motion.div>
 
-              {/* Center Chrome Core */}
               <div className="relative z-10 w-44 h-44 rounded-full border border-zinc-800/90 bg-zinc-950/90 backdrop-blur-xl flex flex-col items-center justify-center text-center px-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_20px_50px_rgba(0,0,0,0.8)]">
                 <span className="text-[10px] uppercase tracking-[0.28em] text-zinc-500">
                   Phase {activeMilestone.index}
@@ -157,7 +330,6 @@ export default function Journey() {
               </div>
             </div>
 
-            {/* Phase Step Indicators */}
             <div className="mt-8 flex items-center gap-2">
               {milestones.map((m, i) => (
                 <span
@@ -172,10 +344,8 @@ export default function Journey() {
 
           {/* Right Scroll-Driven Timeline */}
           <div className="lg:col-span-8 relative pl-8 md:pl-12">
-            {/* Static Track */}
             <div className="absolute left-[11px] md:left-[15px] top-2 bottom-2 w-[2px] bg-zinc-800/80" />
 
-            {/* Scroll-Driven Glowing Chrome Line */}
             <motion.div
               style={{ scaleY: smoothProgress, transformOrigin: "top" }}
               className="absolute left-[11px] md:left-[15px] top-2 bottom-2 w-[2px] bg-gradient-to-b from-white via-zinc-300 to-zinc-500 shadow-[0_0_12px_rgba(255,255,255,0.65)]"
@@ -193,7 +363,6 @@ export default function Journey() {
                     transition={{ duration: 0.5, delay: idx * 0.08 }}
                     className="relative"
                   >
-                    {/* Glowing Node */}
                     <span className="absolute -left-[29px] md:-left-[41px] top-7 flex h-4 w-4 items-center justify-center">
                       <span
                         className={`absolute inline-flex h-full w-full rounded-full transition-opacity duration-300 ${
@@ -209,7 +378,6 @@ export default function Journey() {
                       />
                     </span>
 
-                    {/* Milestone Card */}
                     <div
                       className={`rounded-3xl border p-7 md:p-8 transition-all duration-300 ${
                         isActive
@@ -254,7 +422,7 @@ export default function Journey() {
           </div>
         </div>
 
-        {/* "The numbers, and the proof." Verified Strip */}
+        {/* "The numbers, and the proof." Upgraded Visual Bento */}
         <div className="mt-24 pt-16 border-t border-zinc-900">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
             <div>
@@ -267,56 +435,14 @@ export default function Journey() {
             </div>
             <div className="inline-flex items-center gap-2 text-xs text-zinc-400">
               <CheckCircle2 size={14} className="text-emerald-400" />
-              <span>Click any card to verify live</span>
+              <span>Hover &amp; click any card to verify live</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {proofCards.map((card, idx) => {
-              const Icon = card.icon;
-              return (
-                <motion.a
-                  key={card.title}
-                  href={card.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.45, delay: idx * 0.08 }}
-                  className="group relative rounded-3xl border border-zinc-800/90 bg-zinc-950/90 p-7 flex flex-col justify-between hover:border-zinc-600 hover:bg-zinc-900/70 transition-all duration-300 overflow-hidden"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <span className="text-[11px] uppercase tracking-[0.2em] text-zinc-500">
-                        {card.eyebrow}
-                      </span>
-                      <div className="p-2.5 rounded-xl border border-zinc-800 bg-zinc-900/90">
-                        <Icon size={16} className={card.accent} />
-                      </div>
-                    </div>
-
-                    <div className="text-3xl sm:text-4xl font-bold tracking-tight bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-transparent">
-                      {card.metric}
-                    </div>
-                    <h4 className="mt-2 text-base font-semibold text-zinc-100">
-                      {card.title}
-                    </h4>
-                    <p className="mt-2 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                      {card.detail}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-zinc-900 flex items-center justify-between text-xs font-medium text-zinc-400 group-hover:text-white transition-colors">
-                    <span>{card.cta}</span>
-                    <ArrowUpRight
-                      size={15}
-                      className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    />
-                  </div>
-                </motion.a>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {proofCards.map((card, idx) => (
+              <ProofBentoCard key={card.id} card={card} idx={idx} />
+            ))}
           </div>
         </div>
       </div>

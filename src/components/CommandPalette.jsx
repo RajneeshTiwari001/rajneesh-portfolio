@@ -12,6 +12,9 @@ import {
   Check,
   ArrowUpRight,
   Command,
+  FileText,
+  Download,
+  Send,
 } from "lucide-react";
 
 const EMAIL = "rajneeshtwr055@gmail.com";
@@ -43,6 +46,14 @@ export default function CommandPalette() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Lock background scroll while palette is open
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
   const scrollTo = (id) => {
     setOpen(false);
     setQuery("");
@@ -58,60 +69,114 @@ export default function CommandPalette() {
     window.open(url, "_blank", "noreferrer");
   };
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText(EMAIL);
-    setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-      setOpen(false);
-      setQuery("");
-      setSelectedIndex(0);
-    }, 900);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+        setOpen(false);
+        setQuery("");
+        setSelectedIndex(0);
+      }, 900);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
   };
 
   const actions = [
-    { group: "Navigate", label: "Home", icon: Home, run: () => scrollTo("home") },
-    { group: "Navigate", label: "About", icon: User, run: () => scrollTo("about") },
-    { group: "Navigate", label: "Projects", icon: FolderKanban, run: () => scrollTo("projects") },
-    { group: "Navigate", label: "Skills", icon: Cpu, run: () => scrollTo("skills") },
-    { group: "Navigate", label: "Journey", icon: Route, run: () => scrollTo("journey") },
-    { group: "Navigate", label: "Contact", icon: Mail, run: () => scrollTo("contact") },
+    // Recruiter Quick Actions
+    {
+      group: "Quick Actions",
+      label: "Open Resume (PDF)",
+      keywords: "resume pdf hire recruiter internship",
+      icon: Download,
+      run: () => openLink("/resume.pdf"),
+    },
+    {
+      group: "Quick Actions",
+      label: "Open Full CV (PDF)",
+      keywords: "cv curriculum vitae pdf",
+      icon: FileText,
+      run: () => openLink("/cv.pdf"),
+    },
     {
       group: "Quick Actions",
       label: copied ? "Email Copied!" : "Copy Email Address",
+      keywords: "email mail contact copy",
       icon: copied ? Check : Copy,
       run: copyEmail,
     },
     {
+      group: "Quick Actions",
+      label: "Send Direct Email",
+      keywords: "email mail message hire",
+      icon: Send,
+      run: () => {
+        setOpen(false);
+        window.location.href = `mailto:${EMAIL}`;
+      },
+    },
+
+    // Section Navigation
+    { group: "Navigate", label: "Home", keywords: "top hero", icon: Home, run: () => scrollTo("home") },
+    { group: "Navigate", label: "About & Stats", keywords: "bio cgpa oci dsa", icon: User, run: () => scrollTo("about") },
+    { group: "Navigate", label: "Projects", keywords: "work taskflow breakdown case study", icon: FolderKanban, run: () => scrollTo("projects") },
+    { group: "Navigate", label: "Skills", keywords: "tech stack react java node postgres", icon: Cpu, run: () => scrollTo("skills") },
+    { group: "Navigate", label: "Journey & Terminal", keywords: "experience timeline terminal", icon: Route, run: () => scrollTo("journey") },
+    { group: "Navigate", label: "Contact", keywords: "message form social", icon: Mail, run: () => scrollTo("contact") },
+
+    // Profiles & Links
+    {
       group: "Links",
       label: "GitHub Profile",
+      keywords: "code repos open source",
       icon: ArrowUpRight,
       run: () => openLink("https://github.com/RajneeshTiwari001"),
     },
     {
       group: "Links",
+      label: "LinkedIn Profile",
+      keywords: "network recruiter job",
+      icon: ArrowUpRight,
+      run: () => openLink("https://www.linkedin.com/in/rajneesh-tiwari-2731b6326/"),
+    },
+    {
+      group: "Links",
       label: "LeetCode Profile",
+      keywords: "dsa java algorithms coding",
       icon: ArrowUpRight,
       run: () => openLink("https://leetcode.com/u/Rajneesh_Tiwari001/"),
     },
     {
       group: "Links",
-      label: "LinkedIn Profile",
+      label: "GeeksforGeeks Profile",
+      keywords: "gfg dsa java coding",
       icon: ArrowUpRight,
-      run: () => openLink("https://www.linkedin.com/in/rajneeshtiwari-2731b6326/"),
+      run: () => openLink("https://www.geeksforgeeks.org/user/rajneeshzj5m/"),
+    },
+    {
+      group: "Links",
+      label: "YouTube Study Livestreams",
+      keywords: "youtube live stream coding study",
+      icon: ArrowUpRight,
+      run: () => openLink("https://www.youtube.com/@ObliteratedEngineers"),
     },
     {
       group: "Links",
       label: "X / Twitter",
+      keywords: "twitter social updates",
       icon: ArrowUpRight,
       run: () => openLink("https://x.com/rajneesht001"),
     },
   ];
 
+  const q = query.trim().toLowerCase();
   const filtered = actions.filter(
     (item) =>
-      item.label.toLowerCase().includes(query.toLowerCase()) ||
-      item.group.toLowerCase().includes(query.toLowerCase())
+      item.label.toLowerCase().includes(q) ||
+      item.group.toLowerCase().includes(q) ||
+      (item.keywords && item.keywords.includes(q))
   );
 
   const handleInputKeyDown = (e) => {
@@ -158,7 +223,7 @@ export default function CommandPalette() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-[150] bg-black/70 backdrop-blur-sm flex items-start justify-center pt-[16vh] px-4"
+            className="fixed inset-0 z-[150] bg-black/70 backdrop-blur-sm flex items-start justify-center pt-[15vh] px-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: -12 }}
@@ -180,7 +245,7 @@ export default function CommandPalette() {
                     setSelectedIndex(0);
                   }}
                   onKeyDown={handleInputKeyDown}
-                  placeholder="Type a command or search..."
+                  placeholder="Type a command, e.g. resume, projects, dsa..."
                   className="w-full bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                 />
                 <kbd className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400 font-mono">
@@ -200,7 +265,7 @@ export default function CommandPalette() {
                     const isSelected = idx === selectedIndex;
                     return (
                       <button
-                        key={idx}
+                        key={item.label}
                         onClick={item.run}
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm transition cursor-pointer ${
@@ -228,6 +293,15 @@ export default function CommandPalette() {
                     );
                   })
                 )}
+              </div>
+
+              {/* Footer Keyboard Hints */}
+              <div className="flex items-center justify-between px-4 py-2.5 border-t border-zinc-800/80 bg-zinc-950 text-[11px] text-zinc-500">
+                <div className="flex items-center gap-3">
+                  <span>↑↓ Navigate</span>
+                  <span>↵ Select</span>
+                </div>
+                <span>⌘K to toggle</span>
               </div>
             </motion.div>
           </motion.div>
