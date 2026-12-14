@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Matter from "matter-js";
 import { RotateCcw, Sparkles, Zap } from "lucide-react";
+import { playClickSound } from "../utils/soundEngine";
 
 const SKILLS = [
   // Core Stack (Large Orbs)
@@ -103,7 +104,7 @@ export default function Skills() {
     const height = container.clientHeight;
     if (width === 0 || height === 0) return;
 
-    const { Engine, World, Bodies, Runner, Mouse, MouseConstraint } = Matter;
+    const { Engine, World, Bodies, Runner, Mouse, MouseConstraint, Events } = Matter;
     const engine = Engine.create({
       gravity: { x: 0, y: zeroG ? 0 : 1.05 },
     });
@@ -173,6 +174,28 @@ export default function Skills() {
     const runner = Runner.create();
     Runner.run(runner, engine);
 
+    // Soft mechanical tap when orbs collide (only plays if sound is enabled)
+    let lastOrbSound = 0;
+    const handleCollision = (event) => {
+      const now = performance.now();
+      if (now - lastOrbSound < 55) return;
+
+      let maxSpeed = 0;
+      event.pairs.forEach(({ bodyA, bodyB }) => {
+        const relSpeed = Math.hypot(
+          bodyA.velocity.x - bodyB.velocity.x,
+          bodyA.velocity.y - bodyB.velocity.y
+        );
+        if (relSpeed > maxSpeed) maxSpeed = relSpeed;
+      });
+
+      if (maxSpeed > 1.4) {
+        lastOrbSound = now;
+        playClickSound("orb", Math.min(1.3, maxSpeed / 8));
+      }
+    };
+    Events.on(engine, "collisionStart", handleCollision);
+
     let rafId;
     const syncDOM = () => {
       bodies.forEach((body, idx) => {
@@ -189,6 +212,7 @@ export default function Skills() {
     return () => {
       clearTimeout(ceilingTimer);
       cancelAnimationFrame(rafId);
+      Events.off(engine, "collisionStart", handleCollision);
       Runner.stop(runner);
       World.clear(world, false);
       Engine.clear(engine);
@@ -198,6 +222,7 @@ export default function Skills() {
   }, [boxWidth, inView, dropKey, isMobile]);
 
   const handleShake = () => {
+    playClickSound("tap");
     bodiesRef.current.forEach((body) => {
       Matter.Body.setVelocity(body, {
         x: (Math.random() - 0.5) * 16,
@@ -207,6 +232,7 @@ export default function Skills() {
   };
 
   const handleReset = () => {
+    playClickSound("tap");
     setZeroG(false);
     setDropKey((k) => k + 1);
   };
@@ -233,7 +259,11 @@ export default function Skills() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={() => setZeroG((prev) => !prev)}
+              onClick={() => {
+                playClickSound("tap");
+                setZeroG((prev) => !prev);
+              }}
+              onMouseEnter={() => playClickSound("hover")}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-medium transition cursor-pointer ${
                 zeroG
                   ? "border-white bg-white text-black"
@@ -246,6 +276,7 @@ export default function Skills() {
 
             <button
               onClick={handleShake}
+              onMouseEnter={() => playClickSound("hover")}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/80 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-white transition cursor-pointer"
             >
               <Zap size={13} />
@@ -254,6 +285,7 @@ export default function Skills() {
 
             <button
               onClick={handleReset}
+              onMouseEnter={() => playClickSound("hover")}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/80 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-white transition cursor-pointer"
             >
               <RotateCcw size={13} />
@@ -296,7 +328,6 @@ export default function Skills() {
                 }}
                 className="absolute top-0 left-0 rounded-full border flex flex-col items-center justify-center text-center px-2 will-change-transform"
               >
-                {/* Tiny colored status dot */}
                 <span
                   style={{ backgroundColor: skill.accent }}
                   className="w-1.5 h-1.5 rounded-full mb-1 opacity-90"

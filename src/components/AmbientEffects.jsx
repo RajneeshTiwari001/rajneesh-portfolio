@@ -1,38 +1,44 @@
 import { useEffect } from "react";
-import { motion, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useMotionTemplate,
+} from "framer-motion";
 
 export default function AmbientEffects() {
-  const mouseX = useMotionValue(-500);
-  const mouseY = useMotionValue(-500);
+  const mouseX = useMotionValue(-400);
+  const mouseY = useMotionValue(-400);
 
-  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24, mass: 0.5 });
-  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24, mass: 0.5 });
+  const smoothX = useSpring(mouseX, { stiffness: 90, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 90, damping: 24 });
+
+  const ambientGlow = useMotionTemplate`radial-gradient(620px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.035), transparent 70%)`;
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
+    const handleMove = (e) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
     };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handleMove);
   }, [mouseX, mouseY]);
-
-  const backgroundGlow = useMotionTemplate`radial-gradient(550px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.06), transparent 75%)`;
 
   return (
     <>
-      {/* Smooth Cursor-Following Chrome Glow */}
+      {/* Soft Global Cursor Glow */}
       <motion.div
-        style={{ background: backgroundGlow }}
-        className="pointer-events-none fixed inset-0 z-[50] transition-opacity duration-300"
+        style={{ background: ambientGlow }}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[45] hidden md:block"
       />
 
-      {/* Ultra-Subtle Matte Film Grain Overlay */}
+      {/* Subtle Editorial Film Grain Overlay */}
       <div
-        className="pointer-events-none fixed inset-0 z-[110] opacity-[0.04]"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[46] opacity-[0.035] mix-blend-overlay"
         style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
         }}
       />
     </>

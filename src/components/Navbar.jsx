@@ -1,52 +1,116 @@
-import { motion } from "framer-motion";
-import { Home, User, FolderKanban, Cpu, Mail } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Volume2, VolumeX, Command } from "lucide-react";
+import { setSoundEnabled, playClickSound } from "../utils/soundEngine";
 
-const navItems = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "about", label: "About", icon: User },
-  { id: "projects", label: "Projects", icon: FolderKanban },
-  { id: "skills", label: "Skills", icon: Cpu },
-  { id: "contact", label: "Contact", icon: Mail },
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Journey", href: "#journey" },
+  { label: "Projects", href: "#projects" },
+  { label: "Contact", href: "#contact" },
 ];
 
 export default function Navbar() {
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+  const [pastFirstPage, setPastFirstPage] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const threshold = Math.max(400, window.innerHeight * 0.85);
+      setPastFirstPage(window.scrollY > threshold);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+  };
+
+  const openCommandPalette = () => {
+    playClickSound("tap");
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "k",
+        metaKey: true,
+        ctrlKey: true,
+        bubbles: true,
+      })
+    );
+  };
+
+  const handleNavClick = (e, href) => {
+    e.preventDefault();
+    playClickSound("tap");
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
-    <motion.nav
-      initial={{ y: 80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90]"
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        pastFirstPage
+          ? "opacity-0 -translate-y-full pointer-events-none"
+          : "opacity-100 translate-y-0 py-3.5 bg-transparent"
+      }`}
     >
-      <div className="flex items-center gap-2 px-3 py-2.5 rounded-full border border-white/15 bg-zinc-900/70 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <motion.button
-              key={item.id}
-              onClick={() => scrollToSection(item.id)}
-              whileHover={{ scale: 1.18, y: -4 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="group relative flex items-center justify-center w-11 h-11 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              aria-label={item.label}
-            >
-              <Icon size={18} />
+      <div className="max-w-7xl mx-auto px-6 md:px-10 pr-28 sm:pr-32 md:pr-36 flex items-center justify-between gap-4">
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            playClickSound("tap");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onMouseEnter={() => playClickSound("hover")}
+          className="text-sm sm:text-base font-bold tracking-tight text-white hover:opacity-85 transition shrink-0"
+        >
+          RAJNEESH<span className="text-zinc-500">.</span>
+        </a>
 
-              {/* Hover Tooltip */}
-              <span className="pointer-events-none absolute -top-10 px-2.5 py-1 rounded-md bg-zinc-900 border border-white/10 text-[11px] font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg">
-                {item.label}
-              </span>
-            </motion.button>
-          );
-        })}
+        <nav className="hidden md:flex items-center gap-7">
+          {navLinks.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleNavClick(e, item.href)}
+              onMouseEnter={() => playClickSound("hover")}
+              className="text-xs uppercase tracking-[0.2em] text-zinc-400 hover:text-white transition-colors"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            onMouseEnter={() => playClickSound("hover")}
+            aria-label="Open command palette"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-zinc-900/80 text-xs text-zinc-300 hover:text-white hover:border-white/25 transition cursor-pointer"
+          >
+            <Command size={13} className="text-zinc-400" />
+            <span className="hidden sm:inline font-mono text-[11px]">K</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            onMouseEnter={() => playClickSound("hover")}
+            aria-label={soundOn ? "Mute UI sounds" : "Enable UI sounds"}
+            title={soundOn ? "Sound On" : "Sound Off"}
+            className="p-2 rounded-full border border-white/10 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-white/25 transition cursor-pointer"
+          >
+            {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
+        </div>
       </div>
-    </motion.nav>
+    </header>
   );
 }
