@@ -68,8 +68,8 @@ const proofCards = [
     glow: "rgba(251, 191, 36, 0.18)",
     image:
       "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
-    href: undefined,
-    cta: "Oracle certification",
+    href: "https://www.linkedin.com/",
+    cta: "Verify on LinkedIn",
   },
   {
     id: "dsa",
