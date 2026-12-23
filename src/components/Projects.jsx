@@ -93,6 +93,29 @@ const projects = [
       { label: "Primary Language", value: "Java" },
     ],
   },
+  {
+    id: "exam-intelligence",
+    title: "Exam Intelligence Dashboard",
+    category: "Upcoming Full-Stack Project",
+    status: "Planned",
+    urlLabel: "Concept preview",
+    description:
+      "A planned learning analytics tool for students practicing past exam papers, with chapter-wise mistake tracking and personalized revision suggestions.",
+    tech: ["React (planned)", "Backend API (planned)", "PostgreSQL (planned)", "Data Analytics"],
+    github: "",
+    live: "",
+    problem:
+      "Students need more than marks after a mock exam. The goal is to turn their mistakes into a focused revision plan and track improvement across practice attempts.",
+    highlights: [
+      "Planned: Record question attempts and categorize concept, calculation, and time-management errors.",
+      "Planned: Analyze chapter-level accuracy and recommend topics for the next practice session.",
+      "Planned: Build a React interface, backend API, and PostgreSQL database using privacy-conscious student records.",
+    ],
+    metrics: [
+      { label: "Stage", value: "Planning" },
+      { label: "Goal", value: "Targeted Revision" },
+    ],
+  },
 ];
 
 function ProjectMockup({ id, urlLabel, large = false }) {
@@ -168,6 +191,23 @@ function ProjectMockup({ id, urlLabel, large = false }) {
               <Sparkles size={15} className="text-violet-300" />
             </div>
           </div>
+        </div>
+      )}
+
+      {id === "exam-intelligence" && (
+        <div className="h-[calc(100%-30px)] p-3 flex flex-col gap-2">
+          <div className="flex justify-between items-center">
+            <span className="text-[10px] font-mono text-violet-300">Revision insights</span>
+            <span className="rounded-full border border-violet-500/30 px-2 py-0.5 text-[9px] text-violet-300">CONCEPT</span>
+          </div>
+          {["Concept gaps", "Calculation errors", "Time management"].map((label, index) => (
+            <div key={label} className="flex items-center gap-2">
+              <span className="w-28 text-[9px] text-zinc-400">{label}</span>
+              <div className="h-2 flex-1 rounded-full bg-zinc-800">
+                <div className="h-2 rounded-full bg-violet-500/60" style={{ width: ["75%", "48%", "28%"][index] }} />
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -322,7 +362,7 @@ function TiltProjectCard({ project, index, onSelect }) {
 
           <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-zinc-400 group-hover:text-white transition-colors">
             <Sparkles size={13} className="text-zinc-500 group-hover:text-white transition-colors" />
-            <span>View Case Study</span>
+            <span>{project.status === "Planned" ? "View Project Plan" : "View Case Study"}</span>
             <ArrowUpRight
               size={14}
               className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
@@ -432,7 +472,7 @@ function CaseStudyDrawer({ project, onClose }) {
               {/* Architecture & Highlights */}
               <div className="mb-7">
                 <p className="text-xs uppercase tracking-[0.2em] text-zinc-400 mb-3">
-                  Engineering Highlights
+                  {project.status === "Planned" ? "Planned Features" : "Engineering Highlights"}
                 </p>
                 <ul className="space-y-3">
                   {project.highlights.map((point, idx) => (
