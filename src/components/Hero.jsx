@@ -11,11 +11,18 @@ const showcaseCards = [
     accent: "bg-emerald-400",
   },
   {
-    title: "RoadAssist PERN",
-    tag: "FULL-STACK",
+    title: "Polish UI",
+    tag: "JAVASCRIPT TOOL",
     image:
       "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80",
     accent: "bg-sky-400",
+  },
+  {
+    title: "Exam Intelligence Dashboard",
+    tag: "UPCOMING PROJECT",
+    image:
+      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80",
+    accent: "bg-violet-400",
   },
   {
     title: "Java DSA Vault",
