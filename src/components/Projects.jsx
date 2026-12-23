@@ -8,7 +8,6 @@ import {
 } from "framer-motion";
 import {
   ArrowUpRight,
-  Youtube,
   Code2,
   X,
   Layers,
@@ -16,6 +15,12 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
+
+const YoutubeIcon = ({ size = 18, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.57A3.01 3.01 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.12 2.13c1.88.57 9.38.57 9.38.57s7.5 0 9.38-.57a3.01 3.01 0 0 0 2.12-2.13A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z" />
+  </svg>
+);
 
 const projects = [
   {
@@ -286,7 +291,7 @@ function TiltProjectCard({ project, index, onSelect }) {
                   title={project.linkLabel || "Live Link"}
                 >
                   {project.id === "polish-ui" ? (
-                    <Youtube size={19} className="text-red-500" />
+                    <YoutubeIcon size={19} className="text-red-500" />
                   ) : (
                     <ArrowUpRight size={15} />
                   )}
@@ -484,7 +489,7 @@ function CaseStudyDrawer({ project, onClose }) {
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-100 text-xs font-semibold hover:border-zinc-500 transition"
                 >
                   {project.id === "polish-ui" ? (
-                    <Youtube size={18} className="text-red-500" />
+                    <YoutubeIcon size={18} className="text-red-500" />
                   ) : (
                     <ArrowUpRight size={15} />
                   )}
