@@ -13,6 +13,7 @@ import {
   Layers,
   CheckCircle2,
   Sparkles,
+  MapPin,
   Terminal,
 } from "lucide-react";
 
@@ -62,6 +63,29 @@ const projects = [
     metrics: [
       { label: "Integration", value: "One Script Tag" },
       { label: "Demo", value: "YouTube Tutorial" },
+    ],
+  },
+  {
+    id: "breakdown",
+    title: "Onroad Vehicle Breakdown Assistance",
+    category: "Full-Stack Mini Project",
+    status: "PERN Stack Build",
+    urlLabel: "roadassist.app/dispatch",
+    description:
+      "Web platform connecting stranded drivers with nearby mechanics and emergency roadside support, featuring service tracking and quick request workflows.",
+    tech: ["React", "Node.js", "Express", "PostgreSQL"],
+    github: "https://github.com/RajneeshTiwari001",
+    live: "",
+    problem:
+      "Stranded motorists often struggle to locate verified roadside mechanics quickly. This platform streamlines emergency dispatch by pairing a responsive React client with a relational PostgreSQL backend.",
+    highlights: [
+      "Designed RESTful API endpoints in Node.js & Express for breakdown request creation, mechanic assignment, and status tracking.",
+      "Modeled normalized PostgreSQL tables for users, mechanics, and active service requests to ensure reliable transactional updates.",
+      "Built responsive React workflows tailored for low-friction emergency reporting on mobile screens.",
+    ],
+    metrics: [
+      { label: "Stack", value: "PERN Full-Stack" },
+      { label: "Role", value: "Full-Stack Developer" },
     ],
   },
   {
@@ -161,6 +185,39 @@ function ProjectMockup({ id, urlLabel, large = false }) {
             <div className="flex-1 rounded bg-violet-500/15 border border-violet-400/25 flex items-center justify-center">
               <Sparkles size={15} className="text-violet-300" />
             </div>
+          </div>
+        </div>
+      )}
+
+      {id === "breakdown" && (
+        <div
+          className="relative h-[calc(100%-30px)] p-3.5 flex flex-col justify-between"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Mechanic En Route • 6 min
+            </span>
+            <span className="text-[10px] font-mono text-zinc-500">REQ #402</span>
+          </div>
+
+          <div className="flex items-center justify-center my-auto">
+            <div className="relative flex items-center justify-center">
+              <span className="absolute w-12 h-12 rounded-full bg-sky-400/15 animate-ping" />
+              <div className="relative p-2 rounded-full bg-zinc-900 border border-sky-400/40 text-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.3)]">
+                <MapPin size={15} />
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/90 px-3 py-1.5 flex items-center justify-between">
+            <span className="text-[10px] text-zinc-300">Nearest Unit: 1.4 km away</span>
+            <span className="text-[10px] font-mono text-zinc-500">PERN API</span>
           </div>
         </div>
       )}
