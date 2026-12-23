@@ -506,7 +506,7 @@ export default function Contact() {
               name: "LinkedIn",
               handle: "Rajneesh Tiwari",
               desc: "Connect & Network",
-              href: "https://www.linkedin.com/in/rajneesh-tiwari-2731b6326/",
+              href: "https://www.linkedin.com/",
               icon: LinkedinIcon,
               accent: "text-sky-400",
               hover: "hover:border-sky-500/50",
