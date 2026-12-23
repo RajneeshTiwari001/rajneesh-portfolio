@@ -13,7 +13,6 @@ import {
   Layers,
   CheckCircle2,
   Sparkles,
-  MapPin,
   Terminal,
 } from "lucide-react";
 
@@ -42,26 +41,27 @@ const projects = [
     ],
   },
   {
-    id: "breakdown",
-    title: "Onroad Vehicle Breakdown Assistance",
-    category: "Full-Stack Mini Project",
-    status: "PERN Stack Build",
-    urlLabel: "roadassist.app/dispatch",
+    id: "polish-ui",
+    title: "Polish UI",
+    category: "JavaScript UI Tool",
+    status: "Open Source",
+    urlLabel: "github.com/polish-ui",
     description:
-      "Web platform connecting stranded drivers with nearby mechanics and emergency roadside support, featuring service tracking and quick request workflows.",
-    tech: ["React", "Node.js", "Express", "PostgreSQL"],
-    github: "https://github.com/RajneeshTiwari001",
-    live: "",
+      "An AI-assisted JavaScript toolkit that applies design presets to existing websites without rebuilding their markup from scratch.",
+    tech: ["JavaScript", "HTML", "CSS"],
+    github: "https://github.com/RajneeshTiwari001/polish-ui",
+    live: "https://www.youtube.com/watch?v=1vYI0GzT1P4",
+    linkLabel: "YouTube Tutorial",
     problem:
-      "Stranded motorists often struggle to locate verified roadside mechanics quickly. This platform streamlines emergency dispatch by pairing a responsive React client with a relational PostgreSQL backend.",
+      "Student portfolios often need a visual refresh. Polish UI explores a simple drop-in workflow for trying design presets on an existing site.",
     highlights: [
-      "Designed RESTful API endpoints in Node.js & Express for breakdown request creation, mechanic assignment, and status tracking.",
-      "Modeled normalized PostgreSQL tables for users, mechanics, and active service requests to ensure reliable transactional updates.",
-      "Built responsive React workflows tailored for low-friction emergency reporting on mobile screens.",
+      "Defined a one-script integration workflow and design-preset behavior using AI-assisted implementation.",
+      "Tested the integration on an existing portfolio and compared before-and-after results.",
+      "Published a YouTube tutorial demonstrating the setup and visual changes.",
     ],
     metrics: [
-      { label: "Stack", value: "PERN Full-Stack" },
-      { label: "Role", value: "Full-Stack Developer" },
+      { label: "Integration", value: "One Script Tag" },
+      { label: "Demo", value: "YouTube Tutorial" },
     ],
   },
   {
@@ -146,35 +146,21 @@ function ProjectMockup({ id, urlLabel, large = false }) {
         </div>
       )}
 
-      {id === "breakdown" && (
-        <div
-          className="relative h-[calc(100%-30px)] p-3.5 flex flex-col justify-between"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
-            backgroundSize: "16px 16px",
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Mechanic En Route • 6 min
-            </span>
-            <span className="text-[10px] font-mono text-zinc-500">REQ #402</span>
+      {id === "polish-ui" && (
+        <div className="h-[calc(100%-30px)] p-3 grid grid-cols-2 gap-3">
+          <div className="rounded-lg bg-zinc-900 border border-zinc-700 p-2 flex flex-col gap-2">
+            <span className="text-[9px] font-mono text-zinc-400 uppercase">Before</span>
+            <div className="h-2 w-3/4 bg-zinc-700 rounded" />
+            <div className="h-2 w-1/2 bg-zinc-800 rounded" />
+            <div className="flex-1 rounded bg-zinc-800/70 border border-zinc-700" />
           </div>
-
-          <div className="flex items-center justify-center my-auto">
-            <div className="relative flex items-center justify-center">
-              <span className="absolute w-12 h-12 rounded-full bg-sky-400/15 animate-ping" />
-              <div className="relative p-2 rounded-full bg-zinc-900 border border-sky-400/40 text-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.3)]">
-                <MapPin size={15} />
-              </div>
+          <div className="rounded-lg bg-gradient-to-br from-sky-950 via-zinc-900 to-violet-950 border border-sky-500/30 p-2 flex flex-col gap-2">
+            <span className="text-[9px] font-mono text-sky-300 uppercase">After</span>
+            <div className="h-2 w-3/4 bg-gradient-to-r from-sky-400 to-violet-400 rounded" />
+            <div className="h-2 w-1/2 bg-sky-900 rounded" />
+            <div className="flex-1 rounded bg-violet-500/15 border border-violet-400/25 flex items-center justify-center">
+              <Sparkles size={15} className="text-violet-300" />
             </div>
-          </div>
-
-          <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/90 px-3 py-1.5 flex items-center justify-between">
-            <span className="text-[10px] text-zinc-300">Nearest Unit: 1.4 km away</span>
-            <span className="text-[10px] font-mono text-zinc-500">PERN API</span>
           </div>
         </div>
       )}
@@ -295,7 +281,7 @@ function TiltProjectCard({ project, index, onSelect }) {
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   className="p-2 rounded-full border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white hover:border-zinc-600 transition"
-                  aria-label={`${project.title} Live Link`}
+                  aria-label={`${project.title} ${project.linkLabel || "Live Link"}`}
                 >
                   <ArrowUpRight size={15} />
                 </a>
@@ -492,7 +478,7 @@ function CaseStudyDrawer({ project, onClose }) {
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-100 text-xs font-semibold hover:border-zinc-500 transition"
                 >
                   <ArrowUpRight size={15} />
-                  Open Live Profile
+                  {project.linkLabel || "Open Live Profile"}
                 </a>
               )}
             </div>
