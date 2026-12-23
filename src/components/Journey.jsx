@@ -68,8 +68,8 @@ const proofCards = [
     glow: "rgba(251, 191, 36, 0.18)",
     image:
       "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
-    href: "https://www.linkedin.com/in/rajneesh-tiwari-2731b6326/",
-    cta: "Verify on LinkedIn",
+    href: undefined,
+    cta: "Oracle certification",
   },
   {
     id: "dsa",
@@ -250,10 +250,12 @@ function ProofBentoCard({ card, idx }) {
 
           <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300 group-hover:text-white transition-colors">
             <span>{card.cta}</span>
-            <ArrowUpRight
-              size={15}
-              className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-            />
+            {card.href && (
+              <ArrowUpRight
+                size={15}
+                className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+              />
+            )}
           </div>
         </div>
       </motion.a>
@@ -435,7 +437,7 @@ export default function Journey() {
             </div>
             <div className="inline-flex items-center gap-2 text-xs text-zinc-400">
               <CheckCircle2 size={14} className="text-emerald-400" />
-              <span>Hover &amp; click any card to verify live</span>
+              <span>Explore credentials and linked profiles</span>
             </div>
           </div>
 
