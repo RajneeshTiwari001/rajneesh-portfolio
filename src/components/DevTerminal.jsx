@@ -46,10 +46,13 @@ export default function DevTerminal() {
     },
   ]);
   const [input, setInput] = useState("");
-  const bottomRef = useRef(null);
+  const terminalBodyRef = useRef(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const terminal = terminalBodyRef.current;
+    if (terminal) {
+      terminal.scrollTop = terminal.scrollHeight;
+    }
   }, [history]);
 
   const handleSubmit = (e) => {
@@ -103,7 +106,7 @@ export default function DevTerminal() {
           </div>
 
           {/* Terminal Body */}
-          <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm h-80 overflow-y-auto space-y-4">
+          <div ref={terminalBodyRef} className="p-5 sm:p-6 font-mono text-xs sm:text-sm h-80 overflow-y-auto space-y-4">
             {history.map((entry, idx) => (
               <div key={idx} className="space-y-1">
                 {entry.cmd !== "welcome" && (
@@ -135,7 +138,6 @@ export default function DevTerminal() {
                 autoComplete="off"
               />
             </form>
-            <div ref={bottomRef} />
           </div>
         </motion.div>
       </div>
