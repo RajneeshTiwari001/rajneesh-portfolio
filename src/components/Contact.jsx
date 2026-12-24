@@ -17,6 +17,7 @@ import {
   Send,
   Code2,
   X,
+  Instagram,
   Sparkles,
   MapPin,
 } from "lucide-react";
@@ -385,13 +386,13 @@ export default function Contact() {
         {/* ============================================================
             2. ASYMMETRIC VISUAL SOCIAL BENTO GRID
            ============================================================ */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-4 mt-6">
           {/* Featured Wide Card 1: GitHub + Mini Contribution Matrix */}
           <a
             href="https://github.com/RajneeshTiwari001"
             target="_blank"
             rel="noreferrer"
-            className="group relative md:col-span-3 rounded-3xl border border-zinc-800/90 bg-zinc-950 p-6 flex flex-col justify-between overflow-hidden hover:border-zinc-500 transition-all duration-300"
+            className="group relative md:col-span-3 lg:col-span-6 rounded-3xl border border-zinc-800/90 bg-zinc-950 p-6 flex flex-col justify-between overflow-hidden hover:border-zinc-500 transition-all duration-300"
           >
             <div className="pointer-events-none absolute -right-6 -bottom-6 text-white/[0.03] group-hover:text-white/[0.06] transition-colors">
               <GithubIcon size={140} />
@@ -441,7 +442,7 @@ export default function Contact() {
             href="https://www.youtube.com/@ObliteratedEngineers"
             target="_blank"
             rel="noreferrer"
-            className="group relative md:col-span-3 rounded-3xl border border-zinc-800/90 bg-zinc-950 p-6 flex flex-col justify-between overflow-hidden hover:border-red-500/50 transition-all duration-300"
+            className="group relative md:col-span-3 lg:col-span-6 rounded-3xl border border-zinc-800/90 bg-zinc-950 p-6 flex flex-col justify-between overflow-hidden hover:border-red-500/50 transition-all duration-300"
           >
             <div className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-red-500/10 blur-[70px] group-hover:bg-red-500/20 transition-colors" />
             <div className="pointer-events-none absolute -right-6 -bottom-6 text-red-500/[0.04] group-hover:text-red-500/[0.08] transition-colors">
@@ -491,7 +492,7 @@ export default function Contact() {
             </p>
           </a>
 
-          {/* Bottom Row: 3 Sleek Brand Cards (LeetCode, LinkedIn, X) */}
+          {/* Social brand cards (LeetCode, LinkedIn, X, Instagram) */}
           {[
             {
               name: "LeetCode",
@@ -520,6 +521,15 @@ export default function Contact() {
               accent: "text-zinc-200",
               hover: "hover:border-zinc-500",
             },
+            {
+              name: "Instagram",
+              handle: "@rajneeshtiwari002",
+              desc: "Internship & Coding Journey",
+              href: "https://www.instagram.com/rajneeshtiwari002/",
+              icon: Instagram,
+              accent: "text-pink-400",
+              hover: "hover:border-pink-500/50",
+            },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -528,7 +538,7 @@ export default function Contact() {
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className={`group relative md:col-span-2 rounded-3xl border border-zinc-800/90 bg-zinc-950 p-5 flex flex-col justify-between overflow-hidden transition-all duration-300 ${item.hover}`}
+                className={`group relative md:col-span-3 lg:col-span-3 rounded-3xl border border-zinc-800/90 bg-zinc-950 p-5 flex flex-col justify-between overflow-hidden transition-all duration-300 ${item.hover}`}
               >
                 <div className="flex items-center justify-between mb-6">
                   <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
